@@ -1,0 +1,141 @@
+<!-- 1742888077121 -->
+<!DOCTYPE html>
+<html>
+
+<head>
+	<title>Snail Bob 2</title>
+	<meta name="viewport"
+		content="minimal-ui, target-densitydpi=device-dpi, user-scalable=0, width=device-width, height=device-height, initial-scale=1, maximum-scale=1, minimum-scale=1" />
+	<link rel="apple-touch-icon-precomposed" sizes="144x144" href="images/icon.png">
+	<meta name="MobileOptimized" content="960">
+	<meta name="msapplication-tap-highlight" content="no" />
+	<meta http-equiv="Content-Type" content="text/html, charset=utf-8" />
+	<meta name="apple-mobile-web-app-capable" content="yes" />
+	<meta name="apple-touch-fullscreen" content="yes" />
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" /><!-- Include the HTML5 API -->
+	<meta charset="utf-8" />
+	<!-- <script type="text/javascript" src="http://cdn.gameplayer.io/api/js/game.js"></script> -->
+	<script type="text/javascript" src="mockSDK.js"></script>
+	<script type="text/javascript" src="libs/apiV4.js"></script>
+	
+	<script src="azerion-libs.js" defer></script>
+    <script src="azIntegration-ads-wrapper.min.js" defer></script>
+	<style>
+		.spilgames-branding-image {
+			display: block;
+			/*left: 50px;
+		    top: 100px;*/
+			right: 25%;
+			bottom: 2%;
+			position: absolute;
+
+			z-index: 9999;
+		}
+
+		#spilgames-more-games-btn {
+			color: #f8f8f8;
+			background-color: #1EAF2F;
+			border-radius: 10px;
+			padding: 10px;
+			text-decoration: none;
+
+			z-index: 10000;
+		}
+	</style>
+</head>
+
+<body style="-ms-touch-action: none; margin: 0px; padding: 0px; background: #000;">
+	<div id="main_container"></div><!-- Load the HTML5 API -->
+	<script type="text/javascript">
+		function addSpilgames() {
+			var SpilData = {
+				id: '576742227280292229' // You receive this value from Spil Games
+			};
+
+			// var spilgamesLogo;
+			GameAPI.loadAPI(function (apiInstance) {
+				// The API is ready for use.
+				if (window.console && window.console.log) {
+					console.log('GameAPI version ' + apiInstance.version + ' loaded!');
+
+					//SPLASH SCREEN
+					apiInstance.Branding.displaySplashScreen(continueGame);
+
+					function continueGame() {
+						gameState = STATE_SPLASH;
+						MobileAPI.exec("gameStarted");
+						createScene();
+					};
+					//BRANDING LOGO
+					// Retrieves the logo from Spil
+					var logoData = apiInstance.Branding.getLogo();
+
+					// Shows the logo only when it is configured; otherwise, ignore it.
+					if (logoData.image) {
+
+						// Creates an element and shows the image
+						var logo = document.createElement('img');
+						logo.src = logoData.image;
+						if (logo.addEventListener) {
+							logo.addEventListener('click', logoData.action);
+							logo.addEventListener('touchend', logoData.action);
+						} else if (logo.attachEvent) {
+							logo.attachEvent('click', logoData.action);
+							logo.attachEvent('touchend', logoData.action);
+						}
+						logo.className += " spilgames-branding-image";
+						// spilgamesLogo = logo;
+						document.body.appendChild(logo);
+					};
+					//MORE GAMES BUTTON
+					// adds a more games button to the screen
+					var buttonProperties = apiInstance.Branding.getLink('more_games');
+
+					// Creates a link element
+					var link = document.createElement('a');
+
+					// assign the outgoing click     
+					link.href = "javascript:void(0);";
+					link.onclick = buttonProperties.action;
+					link.ontouchend = buttonProperties.action;
+					link.setAttribute("id", "spilgames-more-games-btn");
+					link.innerHTML = "More Games";
+
+					// Adds the element to the document
+					document.body.appendChild(link);
+
+					//ADS
+					// GameAPI.GameBreak.request(pauseGame, resumeGame);
+
+					/*//load physics.js
+					var script = document.createElement('script');
+					script.type = 'text/javascript';
+					script.src = '../cRender/box2d/physics.js';
+					document.getElementsByTagName('head')[0].appendChild(script);*/
+				}
+			}, SpilData);
+		};
+
+		function pauseGame() {
+			// Insert here the logic to pause your game
+			if (stage) stage.stop();
+			if (mixer && isMusicOn) {
+				mixer.stop(1);
+				mixer.stop(0);
+			};
+			console.log('The advertisement is about to show, you should pause your game');
+		}
+
+		function resumeGame() {
+			// Insert here the logic to resume your game
+			if (stage) stage.start();
+			if (mixer && isMusicOn) {
+				mixer.play('background_music', true, true, 0);
+			};
+			console.log('The advertisment is shown and your game can now be resumed');
+		}
+	</script>
+	<script type="text/javascript" src="game.js"></script>
+</body>
+
+</html>
